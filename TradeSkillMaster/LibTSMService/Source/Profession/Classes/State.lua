@@ -148,9 +148,10 @@ function private.CreateFSM()
 			:AddTransition("ST_DATA_CHANGING")
 			:AddTransition("ST_CLOSED")
 			:AddEvent("EV_FRAME_DELAY", function()
-				if TradeSkill.IsDataReady() then
+				if TradeSkill.IsDataReady() and TradeSkill.GetName() then
 					return "ST_SHOWN"
 				end
+				private.readyTimer:RunForFrames(WAIT_FRAME_DELAY)
 			end)
 			:AddEventTransition("EV_TRADE_SKILL_DATA_SOURCE_CHANGING", "ST_DATA_CHANGING")
 			:AddEventTransition("EV_TRADE_SKILL_CLOSE", "ST_CLOSED")
@@ -160,8 +161,7 @@ function private.CreateFSM()
 				local name, skillId = TradeSkill.GetName()
 				if not name then
 					Log.Warn("TradeSkill name is nil, ignoring show")
-					private.fsm:ProcessEvent("EV_TRADE_SKILL_CLOSE")
-					return
+					return "ST_CLOSED"
 				end
 				Log.Info("Showing profession: %s (%s)", name, tostring(skillId))
 				private.professionName = name
